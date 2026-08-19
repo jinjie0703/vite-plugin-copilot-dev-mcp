@@ -4,6 +4,30 @@ import type { ViteDevServer } from 'vite'
 import { parse } from 'stacktrace-parser'
 import { codeFrameColumns } from '@babel/code-frame'
 
+/**
+ * 将 Vite URL 路径（如 /src/App.vue、/@fs/C:/...、/node_modules/...）还原为本地磁盘绝对路径
+ */
+function resolveUrlToFsPath(root: string, url: string): string {
+  let clean = url.split('?')[0]
+  if (clean.startsWith('/@fs/')) {
+    clean = clean.slice(5)
+    // Windows 盘符兼容: /C:/path -> C:/path
+    if (/^\/?[a-zA-Z]:/.test(clean)) {
+      clean = clean.replace(/^\//, '')
+    } else if (!clean.startsWith('/')) {
+      clean = '/' + clean
+    }
+    return path.normalize(clean)
+  }
+  if (path.isAbsolute(clean)) {
+    // 已经是绝对路径（或 Windows 盘符）
+    if (/^[a-zA-Z]:/.test(clean) && fs.existsSync(clean)) {
+      return path.normalize(clean)
+    }
+  }
+  return path.resolve(root, clean.replace(/^[\\/]/, ''))
+}
+
 export async function resolveErrorCodeContext(
   server: ViteDevServer,
   root: string,
@@ -31,7 +55,8 @@ export async function resolveErrorCodeContext(
   let targetLine = frame.lineNumber || 1
   const targetCol = frame.column || 1
 
-  let absPath = path.resolve(root, cleanUrl.replace(/^[\\/]/, ''))
+  // 转换 Vite URL 到本地文件系统真实路径 (支持 /@fs/ 绝对路径与 Windows 盘符)
+  let absPath = resolveUrlToFsPath(root, cleanUrl)
 
   // 尝试通过 Vite ModuleGraph 拿到 Sourcemap 还原真实位置
   try {
@@ -39,23 +64,25 @@ export async function resolveErrorCodeContext(
     if (moduleNode?.transformResult?.map) {
       const { SourceMapConsumer } = await import('source-map')
       const consumer = await new SourceMapConsumer(moduleNode.transformResult.map as import('source-map').RawSourceMap)
-      const originalPosition = consumer.originalPositionFor({
-        line: targetLine,
-        column: targetCol,
-      })
+      try {
+        const originalPosition = consumer.originalPositionFor({
+          line: targetLine,
+          column: targetCol,
+        })
 
-      if (originalPosition.line != null) {
-        targetLine = originalPosition.line
-        // 有些时候原始文件路径在 sourcemap 里会更精准，但作为兜底我们先信任 absPath
-        if (originalPosition.source && originalPosition.source !== 'null') {
-          // Vite 的 source path 通常是绝对路径，或者是相对于 root 的路径
-          const resolvedSourcePath = path.resolve(root, originalPosition.source.replace(/^webpack:\/\/\//, '').replace(/^[\\/]/, ''))
-          if (fs.existsSync(resolvedSourcePath)) {
-            absPath = resolvedSourcePath
+        if (originalPosition.line != null) {
+          targetLine = originalPosition.line
+          if (originalPosition.source && originalPosition.source !== 'null') {
+            const cleanSource = originalPosition.source.replace(/^webpack:\/\/\//, '')
+            const resolvedSourcePath = resolveUrlToFsPath(root, cleanSource)
+            if (fs.existsSync(resolvedSourcePath)) {
+              absPath = resolvedSourcePath
+            }
           }
         }
+      } finally {
+        consumer.destroy()
       }
-      consumer.destroy()
     }
   } catch {
     // SourceMap 解析失败，静默降级到原始行列号

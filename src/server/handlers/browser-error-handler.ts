@@ -43,8 +43,11 @@ export function setupBrowserErrorHandler(
         codeContext = handled.codeContext || codeContext
       }
 
+      // 规范化 Payload 格式，避免字符串被二次转义
+      const serializedPayload = typeof payload === 'string' ? payload : JSON.stringify(payload ?? '')
+
       // Hash to prevent same error being reported multiple times
-      const errorStringContext = `${type}:${JSON.stringify(payload)}:${msg}:${stack}`
+      const errorStringContext = `${type}:${serializedPayload}:${msg}:${stack}`
       const hash = createHash('md5').update(errorStringContext).digest('hex')
 
       const now = Date.now()
@@ -60,7 +63,7 @@ export function setupBrowserErrorHandler(
       pushBrowserError({
         type,
         message: msg,
-        payload: JSON.stringify(payload),
+        payload: serializedPayload,
         stack,
         codeContext
       })

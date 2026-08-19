@@ -5,6 +5,7 @@
 import type { ViteDevServer } from 'vite'
 import { SSEServerTransport } from '@modelcontextprotocol/sdk/server/sse.js'
 import { createMcpServer } from './server'
+import { getServer } from './context'
 
 // 活跃的 SSE 会话映射
 const activeSessions = new Map<string, SSEServerTransport>()
@@ -111,8 +112,6 @@ export function mountMcpTransport(
   console.log('\x1b[36m%s\x1b[0m', `[Copilot-Dev]   → SSE endpoint:      GET  http://${host}:${port}${ssePath}`)
   console.log('\x1b[36m%s\x1b[0m', `[Copilot-Dev]   → Messages endpoint:  POST http://${host}:${port}${messagesPath}`)
 }
-
-import { getServer } from './context'
 
 /**
  * 关闭所有活跃的 SSE 连接

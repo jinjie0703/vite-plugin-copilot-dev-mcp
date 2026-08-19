@@ -35,26 +35,47 @@ export function registerTransformedCodeResource(server: McpServer) {
         viteServer.moduleGraph.getModuleById(decodedPath) ||
         (await viteServer.moduleGraph.getModuleByUrl(decodedPath))
 
-      if (!moduleNode?.transformResult) {
+      let code = moduleNode?.transformResult?.code
+
+      // 如果缓存中没有（如模块尚未在浏览器中请求过），主动触发 transformRequest 编译
+      if (!code) {
+        try {
+          const transformResult = await viteServer.transformRequest(decodedPath)
+          if (transformResult?.code) {
+            code = transformResult.code
+          }
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err)
+          return {
+            contents: [
+              {
+                uri: uri.href,
+                mimeType: 'text/plain',
+                text: `❌ Error transforming module: ${decodedPath}\n${msg}`,
+              },
+            ],
+          }
+        }
+      }
+
+      if (!code) {
         return {
           contents: [
             {
               uri: uri.href,
               mimeType: 'text/plain',
-              text: `⚠️ No cached transform result for: ${decodedPath}\nThe file may not have been loaded yet, or Vite hasn't processed it.`,
+              text: `⚠️ No transform result for: ${decodedPath}\nThe file may not exist or cannot be processed by Vite plugins.`,
             },
           ],
         }
       }
-
-      const result = moduleNode.transformResult
 
       return {
         contents: [
           {
             uri: uri.href,
             mimeType: 'application/javascript',
-            text: result.code,
+            text: code,
           },
         ],
       }

@@ -27,6 +27,7 @@
   "files": [
     "dist",
     "src/client",
+    "src/types",
     "mcp_stdio_proxy.mjs"
   ],
   "repository": {

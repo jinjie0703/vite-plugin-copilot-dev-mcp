@@ -133,33 +133,11 @@ export default function viteCopilotPlugin(rawOptions: Partial<CopilotDevOptions>
       }
 
       if (enableMonitor) {
-        // 挂载 API 路由中间件，用于接收浏览器探针 (monitor) 发送过来的报错数据
+        // 挂载 API 路由中间件，用于接收浏览器探针 (monitor) 发送过来的报错数据及编译拦截
         setupServerMonitors(server, options, server.config.root)
       }
 
-      // 优化 1：拦截开发环境下的 Vite 编译/语法错误
-      // Vite 遇到编译错误时会通过 websocket 广播 type: 'error' 的负载，我们在这里拦截并同步给大模型
-      const _send = server.ws.send;
-      server.ws.send = function (...args: unknown[]) {
-        let payload = args[0] as Record<string, unknown> | undefined
-        // 兼容 Vite ws.send 的方法重载 (event, payload)
-        if (typeof args[0] === 'string') {
-          payload = { type: 'custom', event: args[0], data: args[1] }
-        }
-        
-        if (payload && payload.type === 'error' && payload.err) {
-          if (enableMcp) {
-            const err = payload.err as { id?: string; message: string; stack?: string };
-            const errorMsg = (err.id ? `File: ${err.id}\n` : '') + err.message + '\n' + (err.stack || '');
-            pushBuildIssue('error', `[Dev Compilation Error] ${errorMsg}`);
-          }
-        }
-        
-        // 继续执行 Vite 原有的 WebSocket 发送逻辑
-        return (_send as (...args: unknown[]) => void).apply(server.ws, args);
-      };
-
-      // 优化 2：监听服务器关闭事件，清理残留资源，防止重新编译时引发端口冲突(僵尸连接)
+      // 监听服务器关闭事件，清理残留资源，防止重新编译时引发会话残留
       server.httpServer?.on('close', () => {
         if (enableMcp) {
           closeMcpTransport(server);
