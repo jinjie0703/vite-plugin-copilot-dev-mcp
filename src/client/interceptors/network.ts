@@ -1,11 +1,49 @@
 type SendErrorFn = (type: string, payload: unknown, msg: string, stack: string) => void
 
+const SENSITIVE_HEADER_REGEX = /^(authorization|cookie|set-cookie|x-auth-token|x-api-key|proxy-authorization|token|secret|api-key)$/i
+const SENSITIVE_KEY_REGEX = /password|secret|token|credential|apiKey|api_key|authorization|auth_token/i
+
+export function sanitizeHeaders(headers: Record<string, string>): Record<string, string> {
+  const sanitized: Record<string, string> = {}
+  for (const [key, value] of Object.entries(headers)) {
+    if (SENSITIVE_HEADER_REGEX.test(key)) {
+      sanitized[key] = '[REDACTED]'
+    } else {
+      sanitized[key] = value
+    }
+  }
+  return sanitized
+}
+
+export function sanitizeBody(body: unknown, seen = new WeakSet()): unknown {
+  if (!body || typeof body !== 'object') return body
+  if (seen.has(body)) return '[Circular]'
+  seen.add(body)
+
+  if (Array.isArray(body)) {
+    return body.map(item => sanitizeBody(item, seen))
+  }
+
+  const result: Record<string, unknown> = {}
+  for (const [key, val] of Object.entries(body as Record<string, unknown>)) {
+    if (SENSITIVE_KEY_REGEX.test(key)) {
+      result[key] = '[REDACTED]'
+    } else if (typeof val === 'object' && val !== null) {
+      result[key] = sanitizeBody(val, seen)
+    } else {
+      result[key] = val
+    }
+  }
+  return result
+}
+
 // Helper to safely parse body as JSON or return as string/type info
-function parseBody(body: unknown): unknown {
+export function parseBody(body: unknown): unknown {
   if (!body) return null;
   if (typeof body === 'string') {
     try {
-      return JSON.parse(body);
+      const parsed = JSON.parse(body);
+      return sanitizeBody(parsed);
     } catch {
       return body;
     }
@@ -13,16 +51,16 @@ function parseBody(body: unknown): unknown {
   if (body instanceof FormData) {
     const obj: Record<string, unknown> = {};
     body.forEach((value, key) => {
-      obj[key] = value;
+      obj[key] = SENSITIVE_KEY_REGEX.test(key) ? '[REDACTED]' : value;
     });
     return obj;
   }
   if (body instanceof Blob) return `[Blob: ${body.type}, ${body.size} bytes]`;
   if (body instanceof ArrayBuffer) return `[ArrayBuffer: ${body.byteLength} bytes]`;
-  return '[Object or Stream]';
+  return sanitizeBody(body);
 }
 
-function parseHeaders(headers: Headers | HeadersInit | undefined | null): Record<string, string> {
+export function parseHeaders(headers: Headers | HeadersInit | undefined | null): Record<string, string> {
   const result: Record<string, string> = {};
   if (!headers) return result;
   
@@ -37,10 +75,10 @@ function parseHeaders(headers: Headers | HeadersInit | undefined | null): Record
   } else {
     Object.assign(result, headers as Record<string, string>);
   }
-  return result;
+  return sanitizeHeaders(result);
 }
 
-function parseXHRHeaders(headerStr: string): Record<string, string> {
+export function parseXHRHeaders(headerStr: string): Record<string, string> {
   const headers: Record<string, string> = {};
   if (!headerStr) return headers;
   
@@ -51,7 +89,7 @@ function parseXHRHeaders(headerStr: string): Record<string, string> {
     const value = parts.join(': ');
     if (header) headers[header] = value;
   });
-  return headers;
+  return sanitizeHeaders(headers);
 }
 
 import type { BrowserMonitorOptions } from '../../types'

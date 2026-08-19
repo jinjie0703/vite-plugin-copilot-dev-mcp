@@ -1,0 +1,48 @@
+name: 🐛 Bug Report
+description: Create a report to help us improve vite-plugin-copilot-dev-mcp
+labels: ['bug', 'triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report!
+  - type: input
+    id: version
+    attributes:
+      label: Plugin Version
+      description: What version of `vite-plugin-copilot-dev-mcp` are you using?
+      placeholder: e.g. 2.0.1
+    validations:
+      required: true
+  - type: input
+    id: vite-version
+    attributes:
+      label: Vite Version & Framework
+      description: What version of Vite and framework (Vue 3, React, Svelte, etc.)?
+      placeholder: e.g. Vite 6.0.0, Vue 3.5.0
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what the bug is.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction Steps
+      description: Steps or a link to a minimal reproduction repo.
+      placeholder: |
+        1. Install plugin
+        2. Run `npm run dev`
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Stack Trace
+      description: Any relevant terminal output or MCP logs.
+      render: shell

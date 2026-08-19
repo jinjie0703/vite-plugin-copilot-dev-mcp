@@ -1,4 +1,4 @@
-// src/index.ts - vite-plugin-copilot-dev
+// src/index.ts - vite-plugin-copilot-dev-mcp
 import { Plugin, createLogger } from 'vite'
 import { fileURLToPath } from 'url'
 import { setupServerMonitors } from './server'

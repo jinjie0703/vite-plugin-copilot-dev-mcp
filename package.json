@@ -4,6 +4,10 @@
   "description": "An AI-powered development assistant and Model Context Protocol (MCP) gateway for Vite projects.",
   "author": "jinjie0703 <2594817591@qq.com>",
   "license": "MIT",
+  "homepage": "https://github.com/jinjie0703/vite-plugin-copilot-dev-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/jinjie0703/vite-plugin-copilot-dev-mcp/issues"
+  },
   "keywords": [
     "vite",
     "vite-plugin",
@@ -15,6 +19,10 @@
     "debug"
   ],
   "type": "module",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "bin": {
     "vite-copilot": "./mcp_stdio_proxy.mjs",
     "vite-plugin-copilot-dev-mcp": "./mcp_stdio_proxy.mjs"
@@ -25,6 +33,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./proxy": {
+      "types": "./dist/proxy.d.ts",
+      "import": "./dist/proxy.js"
     }
   },
   "files": [
@@ -44,8 +56,11 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "test": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:all": "vitest run && npm --prefix playground test:e2e",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "prepublishOnly": "npm run lint && vitest run && npm run build"
   },
   "peerDependencies": {
     "vite": "^3.0.0 || ^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0 || ^8.0.0"
@@ -65,6 +80,7 @@
     "@types/marked-terminal": "^6.1.1",
     "@types/node": "^25.6.0",
     "@types/source-map": "^0.5.2",
+    "@vitest/coverage-v8": "^4.1.11",
     "eslint": "^10.5.0",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",

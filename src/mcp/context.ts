@@ -26,7 +26,9 @@ const viteContext: ViteContext = {
 
 export function setServer(server: ViteDevServer) {
   viteContext.server = server
-  viteContext.root = server.config.root
+  if (server?.config?.root) {
+    viteContext.root = server.config.root
+  }
 }
 
 export function clearServer(serverToClear?: ViteDevServer) {

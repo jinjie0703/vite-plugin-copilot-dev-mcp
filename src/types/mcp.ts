@@ -41,6 +41,6 @@ export interface BrowserErrorEntry {
 export interface McpServerOptions {
   /** 是否启用 MCP Server，默认 true */
   enabled?: boolean
-  /** MCP SSE 挂载路径前缀，默认 '/__copilot_mcp' */
+  /** MCP SSE 挂载路径前缀，默认 '/__vite-plugin-copilot-dev-mcp' */
   basePath?: string
 }

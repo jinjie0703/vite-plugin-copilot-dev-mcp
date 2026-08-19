@@ -1,6 +1,10 @@
 # vite-plugin-copilot-dev-mcp
 
 <p align="center">
+  <b>简体中文</b> | <a href="./README.en.md">English</a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/npm/v/vite-plugin-copilot-dev-mcp.svg?style=flat-square&color=646CFF" alt="npm version" />
   <img src="https://img.shields.io/badge/Vite-3.x%20~%208.x-646CFF?style=flat-square&logo=vite&logoColor=white" alt="vite compatibility" />
   <img src="https://img.shields.io/badge/MCP-Standard%20v1.0-blue?style=flat-square" alt="mcp standard" />
@@ -31,11 +35,11 @@
 ## 📦 安装
 
 ```bash
-npm i -D vite-plugin-copilot-dev
+npm i -D vite-plugin-copilot-dev-mcp
 # 或使用 pnpm
-pnpm i -D vite-plugin-copilot-dev
+pnpm i -D vite-plugin-copilot-dev-mcp
 # 或使用 yarn
-yarn add -D vite-plugin-copilot-dev
+yarn add -D vite-plugin-copilot-dev-mcp
 ```
 
 ---
@@ -46,7 +50,7 @@ yarn add -D vite-plugin-copilot-dev
 
 ```typescript
 import { defineConfig } from 'vite'
-import copilotDev from 'vite-plugin-copilot-dev'
+import copilotDev from 'vite-plugin-copilot-dev-mcp'
 
 export default defineConfig({
   plugins: [
@@ -83,7 +87,7 @@ export default defineConfig({
   "mcpServers": {
     "vite-copilot": {
       "command": "npx",
-      "args": ["-y", "vite-plugin-copilot-dev"]
+      "args": ["-y", "vite-plugin-copilot-dev-mcp"]
     }
   }
 }

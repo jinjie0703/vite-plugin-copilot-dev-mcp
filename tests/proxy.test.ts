@@ -50,7 +50,7 @@ describe('mcp_stdio_proxy integration', () => {
     expect(responses.length).toBeGreaterThanOrEqual(2)
     const initRes = responses.find((r) => r.id === 1)
     expect(initRes).toBeDefined()
-    expect(initRes.result.serverInfo.name).toContain('vite-plugin-copilot-dev')
+    expect(initRes.result.serverInfo.name).toContain('vite-plugin-copilot-dev-mcp')
 
     const listRes = responses.find((r) => r.id === 2)
     expect(listRes).toBeDefined()

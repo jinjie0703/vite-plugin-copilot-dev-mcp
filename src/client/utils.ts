@@ -16,7 +16,7 @@ export function safeStringify(value: unknown): string {
       }
     }
     // Handle specific HTML elements
-    if (val instanceof HTMLElement) {
+    if (typeof HTMLElement !== 'undefined' && val instanceof HTMLElement) {
       return `<${val.tagName.toLowerCase()}${val.id ? ` id="${val.id}"` : ''}${
         val.className ? ` class="${val.className}"` : ''
       }>`
@@ -42,9 +42,9 @@ export function createInterceptor<T extends (...args: any[]) => void>(
     isSending = true
     try {
       interceptorLogic.apply(this, args)
+      originalFn.apply(this, args)
     } finally {
       isSending = false
-      originalFn.apply(this, args)
     }
   }
 }

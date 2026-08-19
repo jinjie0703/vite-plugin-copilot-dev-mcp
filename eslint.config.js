@@ -9,6 +9,7 @@ export default tseslint.config(
       'dist/**',
       'node_modules/**',
       'mcp_stdio_proxy.mjs',
+      'legacy-shim/**',
       'tests/**',
       '.agents/**',
       'playground/dist/**'
