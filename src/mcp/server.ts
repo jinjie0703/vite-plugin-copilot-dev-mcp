@@ -12,7 +12,7 @@ import { registerAllPrompts } from './prompts'
  */
 export function createMcpServer(): McpServer {
   const server = new McpServer({
-    name: 'vite-copilot-dev',
+    name: 'vite-plugin-copilot-dev-mcp',
     version: '1.0.0',
   })
 

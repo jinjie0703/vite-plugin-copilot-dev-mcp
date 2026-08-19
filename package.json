@@ -1,7 +1,7 @@
 {
-  "name": "vite-plugin-copilot-dev",
-  "version": "2.0.1",
-  "description": "An AI-powered development assistant and Copilot for Vite projects.",
+  "name": "vite-plugin-copilot-dev-mcp",
+  "version": "1.0.0",
+  "description": "An AI-powered development assistant and Model Context Protocol (MCP) gateway for Vite projects.",
   "author": "jinjie0703 <2594817591@qq.com>",
   "license": "MIT",
   "keywords": [
@@ -9,12 +9,15 @@
     "vite-plugin",
     "ai",
     "copilot",
+    "mcp",
+    "model-context-protocol",
     "llm",
     "debug"
   ],
   "type": "module",
   "bin": {
-    "vite-copilot": "./mcp_stdio_proxy.mjs"
+    "vite-copilot": "./mcp_stdio_proxy.mjs",
+    "vite-plugin-copilot-dev-mcp": "./mcp_stdio_proxy.mjs"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -32,7 +35,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/jinjie0703/vite-plugin-copilot-dev.git"
+    "url": "https://github.com/jinjie0703/vite-plugin-copilot-dev-mcp.git"
   },
   "engines": {
     "node": ">=18.0.0"

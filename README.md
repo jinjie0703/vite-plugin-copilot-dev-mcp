@@ -1,19 +1,32 @@
-# vite-plugin-copilot-dev
+# vite-plugin-copilot-dev-mcp
 
-一个专为 Vite 驱动的前端项目设计的 **AI 研发辅助探针与 MCP (Model Context Protocol) 网关**。
+<p align="center">
+  <img src="https://img.shields.io/npm/v/vite-plugin-copilot-dev-mcp.svg?style=flat-square&color=646CFF" alt="npm version" />
+  <img src="https://img.shields.io/badge/Vite-3.x%20~%208.x-646CFF?style=flat-square&logo=vite&logoColor=white" alt="vite compatibility" />
+  <img src="https://img.shields.io/badge/MCP-Standard%20v1.0-blue?style=flat-square" alt="mcp standard" />
+  <img src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" alt="license" />
+</p>
 
-将本插件接入你的 Vite 项目后，它能像一个隐形探针一样潜伏在浏览器的运行时中，**实时捕获 Vue/React 组件崩溃、白屏报错、未捕获异常**，并通过 Vite Dev Server 内部的 SourceMap 将这些堆栈精确还原为本地源码上下文。
+专为 Vite 驱动的前端项目设计的 **AI 研发辅助探针与 MCP (Model Context Protocol) 智能网关**。
 
-最重要的是，本插件原生提供了一个标准的 MCP 服务。你可以让你的 AI IDE（如 Cursor、Cline、Claude Desktop 等）直接连上这个网关，让大模型在帮你修 Bug 时拥有“看透浏览器实时报错”的上帝视角！
+通过将本插件接入 Vite 开发环境，它能在浏览器运行时中作为静默探针，**实时捕获 Vue/React 组件崩溃、白屏报错、未捕获 Promise 异常及网络失败**；并利用 Vite 内部 SourceMap 将混淆后的堆栈**精准还原为本地真实源码位置与代码切片**。
+
+配合标准 MCP 协议网关，让你的 **AI IDE（Cursor, Claude Desktop, Cline, Antigravity）** 拥有洞察前端运行现场的“上帝视角”，实现免复制粘贴的一键智能诊断与反向控制！
+
+---
 
 ## 🌟 核心特性
 
-- **极致无感**：只需在 `vite.config.ts` 中挂载，毫无入侵性。
-- **运行时报错监控**：精准拦截 `console.error`、`window.onerror`、`unhandledrejection`。
-- **SourceMap 还原**：自动将浏览器堆栈解析为绝对路径和精准报错代码行。
-- **原生 MCP 网关**：支持 SSE (Server-Sent Events) 与 Stdio 双模通讯，完美兼容当今所有主流 AI Agent/IDE。
-- **稳定性保障**：内置全流程 Playwright E2E 测试，通过 Mock 机制与严格的生命周期防抖，彻底消除 Vite 热重启过程中的异步竞态 Bug。
-- **零冗余、不越权**：不含任何笨重的 RAG 或本地大模型请求包袱，把最纯粹的运行时状态输送给 IDE 的强大 AI。
+- 🚀 **极简接入**：仅需在 `vite.config.ts` 中注册插件，无侵入、零业务代码污染。
+- 🔍 **运行时全场景捕获**：拦截 `console.error`、`window.onerror`、`unhandledrejection` 以及 `fetch`/`XHR` 异常（基于 `Response.clone` 流克隆，零副作用）。
+- 🎯 **源码级精准定位**：结合 Vite `ModuleGraph` 与 `source-map` / `@babel/code-frame`，将转译后的报错行列自动还原至原始 TSX / Vue 源码，并截取上下文代码块。
+- 🤖 **原生 MCP 双模支持**：支持 **HTTP SSE** 与 **Stdio** 接入，完美适配 Cursor、Claude Desktop 等主流 AI 工具。
+- ⚡ **智能自适应与零断连**：
+  - **端口自适应**：自动感知项目端口（5173、5174、3000 等），IDE 免配端口。
+  - **待机兜底**：前端项目未启动时，MCP 代理在本地待机响应，**IDE 永远保持绿灯在线，绝不报红断连**；项目启动后秒级自动热连接。
+- 🛠️ **反向控制能力**：AI 可直接通过 MCP Tools 触发 Vite 服务重启、清空预构建缓存、强制热重载指定模块。
+
+---
 
 ## 📦 安装
 
@@ -21,20 +34,24 @@
 npm i -D vite-plugin-copilot-dev
 # 或使用 pnpm
 pnpm i -D vite-plugin-copilot-dev
+# 或使用 yarn
+yarn add -D vite-plugin-copilot-dev
 ```
 
-## 🚀 基础配置 (vite.config.ts)
+---
 
-在 `vite.config.ts` 中引入本插件，并在 `plugins` 数组中使用。
+## 🚀 快速接入
+
+### 1. 在 `vite.config.ts` 中引入插件
 
 ```typescript
 import { defineConfig } from 'vite'
-import copilotDevPlugin from 'vite-plugin-copilot-dev'
+import copilotDev from 'vite-plugin-copilot-dev'
 
 export default defineConfig({
   plugins: [
-    copilotDevPlugin({
-      // 浏览器终端监控配置
+    copilotDev({
+      // 浏览器探针监控配置（可选，默认均已开启）
       browserMonitor: {
         console: { error: true, warn: false },
         window: { onerror: true, unhandledrejection: true },
@@ -42,58 +59,97 @@ export default defineConfig({
       },
       // MCP 服务配置
       mcp: {
-        enabled: true
-      }
+        enabled: true,
+      },
     }),
   ],
 })
 ```
 
-运行 `npm run dev` 启动 Vite 后，MCP 网关就会自动在后台默默工作。
+运行 `npm run dev` 启动你的 Vite 开发服务器即可！
 
 ---
 
 ## 🤖 接入 AI IDE (配置 MCP)
 
-要想让 AI 拥有你的报错视野，你需要在你的 AI 工具中将本插件添加为 **MCP Server**。根据你使用的客户端，选择以下任意一种连接方式：
+在你的 AI 工具中将本插件添加为 **MCP Server**。推荐以下两种方式：
 
-### 方式一：SSE 直连 (推荐 Cursor、Cline 等支持 HTTP 的工具)
+### 方式一：Stdio 全局智能自适应（⭐ 强烈推荐，全球通用）
 
-如果你的 IDE 或 Agent 支持 `SSE (Server-Sent Events)` 连接方式，建议直接在配置中添加：
-
-- **Type / Protocol**: `SSE`
-- **Name**: `Vite-Copilot` (或者随便取)
-- **URL**: `http://127.0.0.1:5173/__vite-plugin-copilot-dev-mcp/sse`
-*(注：如果你的 Vite 服务不运行在 5173 端口，请将上述 URL 中的端口号改为你实际的端口)*
-
-### 方式二：Stdio 桥接 (推荐 Claude Desktop 或纯 CLI 工具)
-
-如果你的客户端（如 Claude Desktop 或 Antigravity）**只支持通过命令行（stdio）** 启动本地 MCP 服务，本插件自带了一个轻量级桥接脚本。
-在你的 MCP 配置文件（如 `mcp_config.json` 或 `claude_desktop_config.json`）中，添加如下完整配置：
+在你的 MCP 配置文件（如 `mcp_config.json` 或 Claude Desktop 配置）中添加：
 
 ```json
 {
   "mcpServers": {
-    "vite-plugin-copilot-dev-mcp": {
-      "command": "node",
-      "args": [
-        "<你的项目绝对路径>/node_modules/vite-plugin-copilot-dev/mcp_stdio_proxy.mjs",
-        "http://127.0.0.1:5173/__vite-plugin-copilot-dev-mcp/sse"
-      ]
+    "vite-copilot": {
+      "command": "npx",
+      "args": ["-y", "vite-plugin-copilot-dev"]
     }
   }
 }
 ```
 
-*(注意：请将 `<你的项目绝对路径>` 替换为你实际的本地代码工程目录。脚本会自动在标准输入输出和 Vite 服务器的 SSE 接口之间搭建通信桥梁)*
+> **✨ 为什么推荐该方式？**
+> 1. **零路径硬编码**：无需指定本地文件绝对路径；
+> 2. **零端口硬编码**：无论当前项目跑在 5173 还是 3000 端口，代理自动探测当前工作区端口；
+> 3. **项目未启动不报红**：Vite 没启动时自动进入待机模式，IDE 永远亮绿灯，项目启动后秒级自愈连接！
 
 ---
 
-一旦配置并连接成功，你就可以在你的 AI 聊天窗口里极其舒适地这样说：
-> *"我刚点了一下按钮页面白屏了，调用你的 MCP 看看浏览器里报了什么错，并直接帮我修改代码。"*
+### 方式二：HTTP SSE 直连 (推荐 Cursor / Cline 等原生支持 HTTP 的工具)
 
-AI 会自动读取你当前的浏览器实时报错、自动追踪引发该错误的本地代码上下文，并直接在编辑器里给出修复补丁！
+如果你的 IDE 支持 `SSE (Server-Sent Events)` 连接方式：
 
-## 📄 协议 (License)
+- **Type / Protocol**: `SSE`
+- **Name**: `vite-copilot`
+- **URL**: `http://127.0.0.1:5173/__vite-plugin-copilot-dev-mcp/sse`
 
-[MIT](https://opensource.org/licenses/MIT)
+*(注：如果你的 Vite 运行在其他端口，请将 5173 替换为你实际的端口号)*
+
+---
+
+## 📚 MCP 能力清单
+
+### 1. MCP Resources (只读资源)
+
+| Resource URI | 描述 | 说明 |
+| :--- | :--- | :--- |
+| `vite://status` | **Vite 服务连接状态** | 查看当前 Vite Dev Server 是否在线及端口信息 |
+| `vite://errors/browser` | **浏览器运行时报错列表** | 包含错误类型、堆栈、SourceMap 还原的本地源码切片 |
+| `vite://errors/build` | **编译与构建告警/错误** | Vite 内部捕获的语法错误、Rollup 警告及致命崩溃信息 |
+| `vite://config/resolved` | **Vite 生效配置** | 查看当前运行时完整解析后的 Vite 配置（插件列表、Alias、Proxy 等） |
+| `vite://transform/{filePath}` | **模块转换后代码** | 查看文件经过 Vite 插件管线编译后的真实产物（支持动态按需编译） |
+| `vite://module-graph/{filePath}` | **模块依赖图谱** | 查询某个文件的上游引用者（importers）与下游依赖（importedModules） |
+
+---
+
+### 2. MCP Tools (操作工具)
+
+AI 可直接调用以下工具辅助开发调试：
+
+- **`restart_dev_server`**：安全重启 Vite Dev Server（配置变更或状态异常时使用）。
+- **`clear_vite_cache`**：一键清理 `node_modules/.vite` 预构建依赖缓存并安全重启服务。
+- **`invalidate_module`**：强制使指定模块失效并触发 HMR / Full-reload（用于强刷模块状态）。
+
+---
+
+### 3. MCP Prompts (场景化智能诊断)
+
+- **`diagnose_browser_crash`**：自动打包最近的浏览器崩溃日志、源码切片与环境参数，驱动大模型给出根因分析与修复补丁。
+- **`diagnose_build_error`**：自动打包构建错误与 Vite 配置，驱动大模型分析打包失败原因并给出配置修复方案。
+
+---
+
+## 💬 体验示例
+
+配置成功后，你可以在 AI 对话框中直接提问：
+
+> 💬 *"我刚才在页面上点击了提交按钮白屏了，调用 MCP 看看浏览器报了什么错，并帮我修复源码。"*
+
+AI 会自动读取 `vite://errors/browser`，获取还原到原始 `src/components/Form.vue:42` 行的代码切片，并直接在编辑器中给出精准的代码修复补丁！
+
+---
+
+## 📄 开源协议 (License)
+
+[MIT License](https://opensource.org/licenses/MIT) © 2026 [jinjie0703](https://github.com/jinjie0703)

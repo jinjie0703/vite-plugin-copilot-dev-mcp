@@ -2,6 +2,7 @@
 import { Plugin, createLogger } from 'vite'
 import { fileURLToPath } from 'url'
 import { setupServerMonitors } from './server'
+import { writeStateFile, cleanStateFile } from './server/handlers/state-file-manager'
 import { mountMcpTransport, setServer, pushBuildIssue, closeMcpTransport, clearServer } from './mcp'
 import type { CopilotDevOptions } from './types'
 import path from 'path'
@@ -67,7 +68,7 @@ export default function viteCopilotPlugin(rawOptions: Partial<CopilotDevOptions>
   const VIRTUAL_CLIENT_ID = 'virtual:copilot-dev-client'
 
   const plugin: Plugin<{ options: unknown }> = {
-    name: 'vite-plugin-copilot-dev',
+    name: 'vite-plugin-copilot-dev-mcp',
     api: { 
       options: options as unknown
     },
@@ -130,6 +131,8 @@ export default function viteCopilotPlugin(rawOptions: Partial<CopilotDevOptions>
         // 挂载 MCP 传输层通道 (stdio 或 SSE)，允许 AI IDE 连接到 Vite 开发服务器
         setServer(server)
         mountMcpTransport(server, mcpOpts.basePath)
+        // 写入当前工作区状态标记文件，供智能 Stdio 代理免配端口自动发现
+        writeStateFile(server.config.root, server, mcpOpts.basePath)
       }
 
       if (enableMonitor) {
@@ -137,11 +140,12 @@ export default function viteCopilotPlugin(rawOptions: Partial<CopilotDevOptions>
         setupServerMonitors(server, options, server.config.root)
       }
 
-      // 监听服务器关闭事件，清理残留资源，防止重新编译时引发会话残留
+      // 监听服务器关闭事件，清理残留资源，防止重新编译时引发会话残留与僵死文件
       server.httpServer?.on('close', () => {
         if (enableMcp) {
           closeMcpTransport(server);
           clearServer(server);
+          cleanStateFile(server.config.root);
         }
       });
     },
