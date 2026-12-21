@@ -1,6 +1,6 @@
 ---
-name: context_sync
-description: 完成重大功能开发或重构后触发。自动将改动的内容与架构思路提炼并同步至 README.md 与内部架构地图。
+name: context-sync
+description: Use this skill after completing major features or architecture changes to synchronize updates into README.md and .agents/architecture_map.md. 完成重大功能开发或重构后触发，自动将改动内容提炼并同步至文档。
 ---
 
 # Context & README Sync Skill

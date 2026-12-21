@@ -1,6 +1,6 @@
 ---
-name: auto_snapshot
-description: 大规模重构或跨文件修改前自动触发，先进行 Git 提交作为快照点，保障 Vibe Coding 安全防回滚。
+name: auto-snapshot
+description: Use this skill before risky operations, large-scale refactorings, or multi-file architectural changes to create a Git snapshot point for safety. 大规模重构或跨文件修改前自动触发，先进行 Git 提交作为快照点，保障 Vibe Coding 安全防回滚。
 ---
 
 # Auto Snapshot Skill

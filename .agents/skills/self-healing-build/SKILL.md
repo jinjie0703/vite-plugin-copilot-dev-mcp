@@ -1,6 +1,6 @@
 ---
-name: self_healing_build
-description: 遇到 TypeScript 编译错误或构建失败时触发，系统必须在后台循环排查并修复，直到完全通过校验。
+name: self-healing-build
+description: Use this skill when encountering TypeScript compilation errors, build failures, or lint diagnostics to autonomously investigate and fix until clean. 遇到 TypeScript 编译错误或构建失败时排查并自愈修复。
 ---
 
 # Self-Healing Build Skill

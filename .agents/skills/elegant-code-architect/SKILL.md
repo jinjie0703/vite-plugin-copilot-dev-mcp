@@ -1,6 +1,6 @@
 ---
-name: elegant_code_architect
-description: 当用户提出大功能重构、新增大型模块，或要求“按照工业界主流标准进行设计”时触发。强制在实际修改代码前先出具架构和代码规范方案，等待用户同意。
+name: elegant-code-architect
+description: Use this skill when designing large architectural changes, adding major modules, or drafting technical design proposals before writing code. 当用户提出大功能重构、新增大型模块或要求按主流标准设计时触发。
 ---
 
 # Elegant Code Architect Skill
@@ -36,5 +36,5 @@ description: 当用户提出大功能重构、新增大型模块，或要求“�
 
 1. 用户回复“同意”、“开始吧”后，开始修改文件。
 2. 实际输出代码时，必须 100% 遵守刚才约定的设计方案。
-3. 严格遵循项目中已有的 `project_context.md` 里的所有规则（如绝对禁止 any、颜色规范等）。
+3. 严格遵循项目中已有的 `.agents/architecture_map.md` 里的所有规则（如绝对禁止 any、单例清理防竞态等）。
 4. 完成后向用户汇报修改结果，并可建议下一步的测试或 PR 流程。

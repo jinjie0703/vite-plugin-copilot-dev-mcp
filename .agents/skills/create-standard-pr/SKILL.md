@@ -1,6 +1,6 @@
 ---
-name: create_standard_pr
-description: 当用户要求提交代码或创建 PR 时触发。用于执行代码检查、生成规范的 commit message 并标准化提交流程。
+name: create-standard-pr
+description: Use this skill when the user explicitly requests to commit code, submit changes, or create a pull request (PR). 当用户要求提交代码或创建 PR 时触发。用于执行代码检查、生成规范的 commit message 并标准化提交流程。
 ---
 
 # Create Standard PR Skill
@@ -29,9 +29,10 @@ description: 当用户要求提交代码或创建 PR 时触发。用于执行代
 1. **分支安全校验 (No Direct Main Push)**：
    - 获取当前分支名。如果当前处于 `main` 或 `master` 分支，**必须禁止直接提交和推送**。
    - 引导或协助用户切换到遵循命名规范的新分支（格式：`类型/简短描述`，例如 `feat/voice-controls`）。
-2. **代码质量与多模块构建验证 (主分支可运行保障)**：
+2. **代码质量与多模块构建/测试验证 (主分支可运行保障)**：
+   - 运行 `npm test`（Vitest）确保所有单元与集成测试通过。
    - 运行 `npm run build` 测试打包（通过 `tsup`），确保无致命的 TypeScript 编译错误。
-   - 保障合并后主分支代码随时可运行。如有报错，中止提交流程并提醒用户。
+   - 保障合并后主分支代码随时可运行。如有报错，中止提交流程并进入自愈修复或提醒用户。
 3. **依赖检查与版权声明评估**：
    - 检查 `package.json` 是否有改动。若有新依赖（如 `@babel/code-frame`），记录并在 PR 描述中说明。
    - 询问或自行分析是否复用了旧代码片段，准备在 PR 中注明来源。
@@ -44,6 +45,6 @@ description: 当用户要求提交代码或创建 PR 时触发。用于执行代
    - **二次审阅**：确保你要写的 PR 描述与实际改动严格一致。
    - **起草 PR 描述**：自动草拟符合规范的 PR 描述，必须包含核心段落（PR 标题、功能描述、实现思路、测试方式），以及如适用时的（第三方库依赖声明、代码复用声明、团队分工）。
    - 将描述写入本地临时文件 `.agents/temp_pr_body.md`，然后运行 `gh pr create`，成功后删除临时文件。
-7. **合并与本地同步**：
-   - 运行 `gh pr merge <PR号> --merge` 自动将 PR 合并入主分支。
-   - 合并完成后，在本地执行 `git checkout main` 并运行 `git pull origin main` 同步，保持工作区干净。
+7. **合并与本地同步 (按需确认)**：
+   - **如果用户明确要求自动合并**：运行 `gh pr merge <PR号> --merge` 将 PR 合并入主分支，随后在本地执行 `git checkout main` 并运行 `git pull origin main` 同步。
+   - **如果用户仅要求提 PR / Review**：保留 PR 链接供用户在 GitHub 上审查与 CI 验证，不擅自合并。

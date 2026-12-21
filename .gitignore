@@ -240,3 +240,7 @@ playground/
 
 # Conversation Archives
 conversations/
+
+# Agent temporary files
+.agents/temp_*
+.agents/*.tmp
