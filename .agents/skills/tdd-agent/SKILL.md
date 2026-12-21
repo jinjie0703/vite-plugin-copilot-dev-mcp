@@ -1,6 +1,6 @@
 ---
-name: tdd_agent
-description: 当修改或重构系统核心引擎、状态层等非 UI 关键模块时触发。强制在修改代码前补充或运行自动化测试。
+name: tdd-agent
+description: Use this skill when modifying or refactoring core engine, state management, or non-UI layers to ensure unit and integration tests are written and passing. 修改系统核心引擎或状态层时编写并运行自动化测试。
 ---
 
 # Test-Driven Agent Skill
